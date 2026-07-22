@@ -1,6 +1,6 @@
 ---
 title: "The Cockroach Janta party (NEET) Protest: A Legitimate Student Movement or a Political Opportunity?"
-date: 2026-07-11
+date: 2026-07-22
 featured: true
 draft: false
 author: "CA Rajas Kavishwar"
