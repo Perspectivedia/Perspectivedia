@@ -21,7 +21,7 @@ summary: "The NEET protests began with a legitimate demand for accountability af
 A democracy is judged not by the absence of protests, but by how it responds to them. On that count, the government has made serious mistakes. However, as the NEET protests continue to grow, another equally important question deserves attention: Is this movement still about students, or has it evolved into something much larger?
 
 <div style="text-align:center; margin:40px 0;">
-    <img src="\images\NEET Protest/Protest Cover.png"
+    <img src="\images\NEET Protest/Protest cover.png"
          style="max-width:100%; border-radius:12px;">
     <p><em></em></p>
 </div>
