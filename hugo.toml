@@ -56,31 +56,41 @@ name = "rss"
 url = "/index.xml"
 
 [[menu.main]]
+identifier = "perspectivedia-menu"
+name = "Perspectivedia"
+weight = 5
+
+[[menu.main]]
 identifier = "society-category"
+parent = "perspectivedia-menu"
 name = "Society"
 url = "/categories/society/"
 weight = 10
 
 [[menu.main]]
 identifier = "economics-category"
+parent = "perspectivedia-menu"
 name = "Economics"
 url = "/categories/economics/"
 weight = 20
 
 [[menu.main]]
 identifier = "history-category"
+parent = "perspectivedia-menu"
 name = "History"
 url = "/categories/history/"
 weight = 30
 
 [[menu.main]]
 identifier = "geopolitics-category"
+parent = "perspectivedia-menu"
 name = "Geopolitics"
 url = "/categories/geopolitics/"
 weight = 40
 
 [[menu.main]]
 identifier = "travel-category"
+parent = "perspectivedia-menu"
 name = "Travel"
 url = "/categories/travel/"
 weight = 45

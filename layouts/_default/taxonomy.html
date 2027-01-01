@@ -30,7 +30,7 @@
 
 <div class="category-line"></div>
 
-<div class="category-posts">
+<div class="category-posts{{ if eq .Data.Plural "categories" }} category-clickable-posts{{ end }}">
 
     {{ if gt (len .Pages) 0 }}
 
@@ -42,7 +42,7 @@
         >
 
             <h2>
-                <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                <a class="category-article-link" href="{{ .RelPermalink }}">{{ .Title }}</a>
             </h2>
 
             <div class="category-meta">

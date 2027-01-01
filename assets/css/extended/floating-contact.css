@@ -1,0 +1,131 @@
+/* Perspectivedia floating contact widget.
+   All styles are scoped to the widget; existing site styles are unchanged. */
+#pers-floating-contact {
+    --pers-contact-edge: 20px;
+    --pers-contact-size: 48px;
+
+    position: fixed;
+    right: calc(var(--pers-contact-edge) + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--pers-contact-edge) + env(safe-area-inset-bottom, 0px));
+    z-index: 9000;
+    width: var(--pers-contact-size);
+    height: var(--pers-contact-size);
+    font-family: inherit;
+    line-height: 1.4;
+    color: var(--pers-white, #FFFFFF);
+}
+
+#pers-floating-contact .pers-contact-trigger,
+#pers-floating-contact .pers-contact-email {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--pers-yellow, #FFFC00);
+    color: var(--pers-black, #060605);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
+}
+
+#pers-floating-contact .pers-contact-trigger {
+    position: relative;
+    width: var(--pers-contact-size);
+    height: var(--pers-contact-size);
+    box-shadow: 0 3px 16px rgba(0, 0, 0, .3);
+}
+
+#pers-floating-contact .pers-contact-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+#pers-floating-contact .pers-contact-panel {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 12px);
+    box-sizing: border-box;
+    width: 242px;
+    max-width: calc(100vw - 2 * var(--pers-contact-edge) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    max-height: calc(100vh - var(--pers-contact-size) - 3 * var(--pers-contact-edge) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - var(--pers-contact-size) - 3 * var(--pers-contact-edge) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 17px 16px 18px;
+    border: 1px solid var(--pers-blue, #A9D8FF);
+    border-radius: 14px;
+    background: var(--pers-black, #060605);
+    color: var(--pers-white, #FFFFFF);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .4);
+    text-align: center;
+    font-family: inherit;
+}
+
+#pers-floating-contact .pers-contact-panel[hidden] {
+    display: none !important;
+}
+
+#pers-floating-contact .pers-contact-heading {
+    margin: 0 0 13px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--pers-white, #FFFFFF);
+    line-height: 1.45;
+    overflow-wrap: break-word;
+}
+
+#pers-floating-contact .pers-contact-email {
+    width: 44px;
+    height: 44px;
+    background: var(--pers-blue, #A9D8FF);
+}
+
+#pers-floating-contact .pers-contact-trigger:focus-visible,
+#pers-floating-contact .pers-contact-email:focus-visible {
+    outline: 2px solid var(--pers-black, #060605);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--pers-blue, #A9D8FF);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #pers-floating-contact .pers-contact-trigger:hover,
+    #pers-floating-contact .pers-contact-email:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    }
+
+    #pers-floating-contact .pers-contact-trigger:hover {
+        background: var(--pers-blue, #A9D8FF);
+    }
+
+    #pers-floating-contact .pers-contact-email:hover {
+        background: var(--pers-yellow, #FFFC00);
+    }
+}
+
+@media (max-width: 768px) {
+    #pers-floating-contact {
+        --pers-contact-edge: 14px;
+        --pers-contact-size: 46px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #pers-floating-contact .pers-contact-trigger,
+    #pers-floating-contact .pers-contact-email {
+        transition: none;
+    }
+
+    #pers-floating-contact .pers-contact-trigger:hover,
+    #pers-floating-contact .pers-contact-email:hover {
+        transform: none;
+    }
+}

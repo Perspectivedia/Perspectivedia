@@ -1,5 +1,5 @@
 <header class="header">
-    <nav class="header-nav">
+    <nav class="header-nav" aria-label="Main navigation">
         <div class="logo">
             {{- $label_text := (site.Params.label.text | default site.Title) }}
             {{- if site.Title }}
@@ -84,35 +84,163 @@
             </div>
             {{- end }}
         </div>
-        {{- $currentPage := . }}
-        <button id="mobile-menu-toggle" class="mobile-menu-toggle">
-    ☰
-</button>
-           
+        <button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle"
+            aria-label="Toggle navigation" aria-controls="menu" aria-expanded="false">
+            ☰
+        </button>
 
-<ul id="menu" class="menu">
-    {{- range site.Menus.main }}
-    <li>
-        <a href="{{ .URL | absLangURL }}">
-            {{ .Name }}
-        </a>
-    </li>
-    {{- end }}
-</ul>
+        <ul id="menu" class="menu">
+            {{- range site.Menus.main }}
+            <li{{ if .HasChildren }} class="nav-dropdown"{{ end }}>
+                {{- if .HasChildren }}
+                {{- $submenuID := printf "submenu-%s" .Identifier }}
+                <button type="button" class="nav-dropdown-toggle"
+                    aria-expanded="false" aria-controls="{{ $submenuID }}">
+                    {{ .Name }}<span class="nav-chevron" aria-hidden="true"></span>
+                </button>
+                <ul id="{{ $submenuID }}" class="nav-dropdown-list" hidden>
+                    {{- range .Children }}
+                    <li><a href="{{ .URL | absLangURL }}">{{ .Name }}</a></li>
+                    {{- end }}
+                </ul>
+                {{- else }}
+                <a href="{{ .URL | absLangURL }}">{{ .Name }}</a>
+                {{- end }}
+            </li>
+            {{- end }}
+        </ul>
     </nav>
     <script>
-document.addEventListener("DOMContentLoaded", function(){
+document.addEventListener("DOMContentLoaded", function () {
+    const toggle = document.getElementById("mobile-menu-toggle");
+    const menu = document.getElementById("menu");
+    const mobile = window.matchMedia("(max-width: 768px)");
+    const dropdowns = [];
+    // This control exists only on the homepage. It opens the existing submenu.
+    const homepageTrigger = document.querySelector(".perspectivedia-block .brand-card-toggle");
 
-    const toggle =
-        document.getElementById("mobile-menu-toggle");
+    function setMobile(open) {
+        menu.classList.toggle("mobile-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        if (!open) dropdowns.forEach(dropdown => dropdown.close());
+    }
 
-    const menu =
-        document.getElementById("menu");
+    menu.querySelectorAll(".nav-dropdown").forEach(function (item) {
+        const button = item.querySelector(".nav-dropdown-toggle");
+        const list = item.querySelector(".nav-dropdown-list");
+        const cardTrigger = homepageTrigger &&
+            homepageTrigger.getAttribute("aria-controls") === list.id ? homepageTrigger : null;
+        let pinned = false;
 
-    toggle.addEventListener("click", function(){
-        menu.classList.toggle("mobile-open");
+        function show(open) {
+            list.hidden = !open;
+            button.setAttribute("aria-expanded", String(open));
+            if (cardTrigger) cardTrigger.setAttribute("aria-expanded", String(open));
+        }
+
+        function close() {
+            pinned = false;
+            show(false);
+        }
+
+        dropdowns.push({ close });
+
+        if (cardTrigger) {
+            const card = cardTrigger.closest(".interactive-brand-card");
+
+            card.addEventListener("click", function (event) {
+                // The native heading button handles Enter/Space, and clicking
+                // the rest of the card performs exactly the same action.
+                if (!cardTrigger.contains(event.target) &&
+                    (event.target.closest("a, button, input, select, textarea") ||
+                        String(window.getSelection()).trim())) return;
+
+                if (mobile.matches) {
+                    setMobile(true);
+                    menu.scrollTop = 0;
+                }
+                pinned = true;
+                show(true);
+
+                // Move keyboard focus into the real navigation so Tab reaches
+                // the category links. Scroll only as much as necessary.
+                button.focus({ preventScroll: true });
+                button.scrollIntoView({
+                    block: "nearest",
+                    inline: "nearest",
+                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        ? "instant" : "smooth"
+                });
+            });
+        }
+
+        item.addEventListener("pointerenter", function (event) {
+            if (!mobile.matches && event.pointerType === "mouse") show(true);
+        });
+        item.addEventListener("pointerleave", function (event) {
+            if (event.pointerType === "mouse" && !pinned &&
+                !list.contains(document.activeElement)) show(false);
+        });
+
+        button.addEventListener("click", function (event) {
+            // A mouse click can keep a hovered menu open; a second click closes it.
+            // Keyboard and touch clicks toggle the current state directly.
+            const open = !list.hidden;
+            const mouseClick = event.pointerType === "mouse" || (!event.pointerType && event.detail > 0 &&
+                window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+            if (mouseClick && !mobile.matches) {
+                if (pinned) close();
+                else {
+                    pinned = true;
+                    show(true);
+                }
+            } else if (open) {
+                close();
+            } else {
+                pinned = true;
+                show(true);
+            }
+        });
+
+        item.addEventListener("focusout", function (event) {
+            if (!item.contains(event.relatedTarget)) close();
+        });
+        item.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && !list.hidden) {
+                event.preventDefault();
+                event.stopPropagation();
+                close();
+                button.focus();
+            }
+        });
+        document.addEventListener("pointerdown", function (event) {
+            if (!item.contains(event.target)) close();
+        });
     });
 
+    toggle.addEventListener("click", function () {
+        setMobile(!menu.classList.contains("mobile-open"));
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        dropdowns.forEach(dropdown => dropdown.close());
+        if (mobile.matches && menu.classList.contains("mobile-open")) {
+            setMobile(false);
+            toggle.focus();
+        }
+    });
+
+    document.addEventListener("pointerdown", function (event) {
+        if (mobile.matches && !menu.contains(event.target) &&
+            !toggle.contains(event.target)) setMobile(false);
+    });
+
+    mobile.addEventListener("change", function () {
+        const focusWasInMenu = menu.contains(document.activeElement);
+        setMobile(false);
+        if (mobile.matches && focusWasInMenu) toggle.focus();
+    });
 });
-</script>
+    </script>
 </header>

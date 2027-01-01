@@ -16,11 +16,24 @@
 
 <div class="brand-grid">
 
-```
-<section class="homepage-section perspectivedia-block">
-    <h1>Perspectivedia</h1>
-
-    <h2>It's all about perspective!</h2>
+<section class="homepage-section perspectivedia-block interactive-brand-card" data-expanded="false">
+    <div class="brand-card-heading">
+        <div class="brand-card-title-row">
+            <h1><button type="button" class="brand-card-toggle"
+                aria-label="Open Perspectivedia categories" aria-expanded="false"
+                aria-controls="submenu-perspectivedia-menu"
+                aria-describedby="perspectivedia-description">Perspectivedia</button></h1>
+            <button type="button" class="brand-card-expand" data-card-name="Perspectivedia"
+                aria-controls="perspectivedia-description" aria-expanded="false"
+                aria-label="Expand Perspectivedia description" title="Expand description">
+                <span class="brand-card-expand-arrow" aria-hidden="true"></span>
+                <span class="brand-card-expand-label" aria-hidden="true">Show details</span>
+            </button>
+        </div>
+        <h2>It's all about perspective!</h2>
+    </div>
+    <div class="brand-card-description" id="perspectivedia-description">
+        <div class="brand-card-description-inner">
 
     <p>
         What really separates the right from the left?
@@ -33,12 +46,26 @@
     <p>
         At Perspectivedia, we explore issues, events, and news through multiple lenses, helping readers understand not only what is happening, but also why people think differently about the same issue.
     </p>
+        </div>
+    </div>
 </section>
 
-<section class="homepage-section insighting-block">
-    <h1>Insighting</h1>
-
-    <h2>Insightful reads for curious minds</h2>
+<section class="homepage-section insighting-block interactive-brand-card" data-expanded="false">
+    <div class="brand-card-heading">
+        <div class="brand-card-title-row">
+            <h1><a class="brand-card-toggle brand-card-link" href="/categories/insighting/"
+                aria-label="Insighting category" aria-describedby="insighting-description">Insighting</a></h1>
+            <button type="button" class="brand-card-expand" data-card-name="Insighting"
+                aria-controls="insighting-description" aria-expanded="false"
+                aria-label="Expand Insighting description" title="Expand description">
+                <span class="brand-card-expand-arrow" aria-hidden="true"></span>
+                <span class="brand-card-expand-label" aria-hidden="true">Show details</span>
+            </button>
+        </div>
+        <h2>Insightful reads for curious minds</h2>
+    </div>
+    <div class="brand-card-description" id="insighting-description">
+        <div class="brand-card-description-inner">
 
     <p>
         <em>"Curiosity killed the cat, but satisfaction brought it back."</em>
@@ -51,52 +78,314 @@
     <p>
         While Perspectivedia explores the broader world, Insighting brings that curiosity closer to the world of business. Ever wondered what really happens behind the scenes in businesses - the decisions, challenges, and technical matters shaping industries? We simplify such complex topics keeping you informed - and that’s how we bring the cat back!
     </p>
+        </div>
+    </div>
 </section>
-```
 
 </div>
 
-<div class="section-title">
-    Explore
-</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".interactive-brand-card").forEach(function (card) {
+        const expandButton = card.querySelector(".brand-card-expand");
+        const expandLabel = expandButton.querySelector(".brand-card-expand-label");
+        const description = card.querySelector(".brand-card-description");
+        const name = expandButton.dataset.cardName;
 
-<div class="explore-grid">
-    <a href="/categories/society/">Society</a>
-    <a href="/categories/economics/">Economics</a>
-    <a href="/categories/history/">History</a>
-    <a href="/categories/geopolitics/">Geopolitics</a>
-    <a href="/categories/travel/">Travel</a>
-    <a href="/categories/insighting/">Insighting</a>
-</div>
+        let mouseInside = false;
+        let keyboardFocused = false;
+        let manuallyOpen = false;
+        let dismissed = false;
 
+        function update() {
+            const open = manuallyOpen || (!dismissed && (mouseInside || keyboardFocused));
+            card.dataset.expanded = String(open);
+            description.setAttribute("aria-hidden", String(!open));
+            expandButton.setAttribute("aria-expanded", String(open));
+            expandButton.setAttribute("aria-label", (open ? "Collapse " : "Expand ") + name + " description");
+            expandButton.title = open ? "Collapse description" : "Expand description";
+            expandLabel.textContent = open ? "Hide details" : "Show details";
+        }
+
+        update();
+
+        card.addEventListener("pointerenter", function (event) {
+            if (event.pointerType === "mouse") {
+                mouseInside = true;
+                dismissed = false;
+                update();
+            }
+        });
+
+        card.addEventListener("pointerleave", function (event) {
+            if (event.pointerType === "mouse") {
+                mouseInside = false;
+                if (!keyboardFocused) dismissed = false;
+                update();
+            }
+        });
+
+        // The separate control never activates the heading's category action.
+        // Touch and keyboard activations remain open until toggled again.
+        expandButton.addEventListener("click", function (event) {
+            const open = card.dataset.expanded === "true";
+            const mouseClick = event.pointerType === "mouse" ||
+                (!event.pointerType && event.detail > 0 && mouseInside);
+
+            if (mouseClick && mouseInside) {
+                manuallyOpen = false;
+                dismissed = open;
+            } else {
+                manuallyOpen = !open;
+                dismissed = open;
+            }
+            update();
+        });
+
+        // Preserve keyboard access to the descriptions, and allow explicit
+        // expansion using the native Show details button (Enter or Space).
+        card.addEventListener("focusin", function (event) {
+            if (!expandButton.contains(event.target) && event.target.matches(":focus-visible")) {
+                keyboardFocused = true;
+                dismissed = false;
+                update();
+            }
+        });
+
+        card.addEventListener("focusout", function (event) {
+            if (!card.contains(event.relatedTarget)) {
+                keyboardFocused = false;
+                if (!mouseInside) dismissed = false;
+                update();
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && card.dataset.expanded === "true") {
+                manuallyOpen = false;
+                dismissed = true;
+                update();
+            }
+        });
+    });
+});
+</script>
+
+<div class="homepage-perspectives-grid">
+
+<div class="homepage-perspectives-column">
 <div class="section-title">
     Featured Perspective
 </div>
 
-{{ range where site.RegularPages ".Params.featured" true }}
+{{ range $index, $page := where site.RegularPages ".Params.featured" true }}
 
-<div class="custom-card featured-card">
-    <h2>
-        <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-    </h2>
-    <p>{{ .Summary }}</p>
+<div class="custom-card featured-card homepage-article-card" data-expanded="false">
+    <a class="homepage-article-link" href="{{ .RelPermalink }}"
+        aria-labelledby="featured-article-title-{{ $index }}"
+        aria-describedby="featured-article-summary-{{ $index }}">
+        <div class="homepage-article-title">
+            <h3 id="featured-article-title-{{ $index }}">{{ .Title }}</h3>
+        </div>
+        <div class="homepage-article-summary">
+            <p id="featured-article-summary-{{ $index }}">{{ .Summary }}</p>
+        </div>
+    </a>
+    <button type="button" class="homepage-article-expand"
+        aria-expanded="false"
+        aria-controls="featured-article-title-{{ $index }} featured-article-summary-{{ $index }}"
+        aria-label="Read more about {{ .Title }}">Read more</button>
 </div>
 
 {{ end }}
+</div>
 
+<div class="homepage-perspectives-column">
 <div class="section-title">
     Latest Perspectives
 </div>
 
-{{ range first 3 site.RegularPages }}
+{{ range $index, $page := first 3 site.RegularPages }}
 
-<div class="custom-card">
-    <h3>
-        <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-    </h3>
-    <p>{{ .Summary }}</p>
+<div class="custom-card homepage-article-card" data-expanded="false">
+    <a class="homepage-article-link" href="{{ .RelPermalink }}"
+        aria-labelledby="latest-article-title-{{ $index }}"
+        aria-describedby="latest-article-summary-{{ $index }}">
+        <div class="homepage-article-title">
+            <h3 id="latest-article-title-{{ $index }}">{{ .Title }}</h3>
+        </div>
+        <div class="homepage-article-summary">
+            <p id="latest-article-summary-{{ $index }}">{{ .Summary }}</p>
+        </div>
+    </a>
+    <button type="button" class="homepage-article-expand"
+        aria-expanded="false"
+        aria-controls="latest-article-title-{{ $index }} latest-article-summary-{{ $index }}"
+        aria-label="Read more about {{ .Title }}">Read more</button>
 </div>
 {{ end }}
+</div>
+
+</div>
+
+<script>
+/* Homepage article previews only. The native links handle navigation. */
+document.addEventListener("DOMContentLoaded", function () {
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    document.querySelectorAll(".homepage-article-card").forEach(function (card) {
+        var link = card.querySelector(".homepage-article-link");
+        var button = card.querySelector(".homepage-article-expand");
+        var regions = Array.from(link.children);
+        var title = regions[0].firstElementChild.textContent;
+        var mouseInside = false;
+        var keyboardFocused = false;
+        var manuallyOpen = false;
+        var dismissed = false;
+        var expanded = false;
+        var timer;
+        var lastWidth = 0;
+
+        function compactHeight(region) {
+            return parseFloat(getComputedStyle(region).minHeight);
+        }
+
+        function finish() {
+            clearTimeout(timer);
+            regions.forEach(function (region) {
+                region.style.transition = "none";
+                region.style.height = "";
+            });
+            card.classList.toggle("is-unclamped", expanded);
+            // Return to natural CSS heights after the animation.
+            void card.offsetHeight;
+            regions.forEach(function (region) {
+                region.style.transition = "";
+            });
+        }
+
+        function setExpanded(open) {
+            if (open === expanded) return;
+            clearTimeout(timer);
+            // Freeze the current heights, even during a reversed transition.
+            var heights = regions.map(function (region) {
+                return region.getBoundingClientRect().height;
+            });
+            regions.forEach(function (region, i) {
+                region.style.transition = "none";
+                region.style.height = heights[i] + "px";
+            });
+            expanded = open;
+            card.dataset.expanded = String(open);
+            card.classList.add("is-unclamped");
+            button.setAttribute("aria-expanded", String(open));
+            button.textContent = open ? "Read less" : "Read more";
+            button.setAttribute("aria-label", button.textContent + " about " + title);
+
+            if (reduceMotion.matches) {
+                finish();
+                return;
+            }
+
+            var targets = regions.map(function (region) {
+                var minimum = compactHeight(region);
+                return open ? Math.max(minimum, region.firstElementChild.getBoundingClientRect().height) : minimum;
+            });
+            void card.offsetHeight;
+            regions.forEach(function (region, i) {
+                region.style.transition = "";
+                region.style.height = targets[i] + "px";
+            });
+            timer = setTimeout(finish, 320);
+        }
+
+        function update() {
+            setExpanded(!dismissed && (mouseInside || keyboardFocused || manuallyOpen));
+        }
+
+        function checkOverflow() {
+            // Only offer a preview button if a title or summary exceeds three lines.
+            var unchanged = card.classList.contains("is-unclamped");
+            card.classList.add("is-unclamped");
+            var overflows = regions.some(function (region) {
+                var text = region.firstElementChild;
+                var lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+                return text.getBoundingClientRect().height > 3 * lineHeight + 1;
+            });
+            card.classList.toggle("is-unclamped", unchanged);
+            card.classList.toggle("has-overflow", overflows);
+            card.classList.add("is-ready");
+        }
+
+        card.addEventListener("pointerenter", function (event) {
+            if (event.pointerType !== "mouse") return;
+            mouseInside = true;
+            dismissed = false;
+            update();
+        });
+        card.addEventListener("pointerleave", function (event) {
+            if (event.pointerType !== "mouse") return;
+            mouseInside = false;
+            if (!keyboardFocused) dismissed = false;
+            update();
+        });
+        link.addEventListener("focus", function () {
+            // Touch and mouse activation should navigate in one tap or click.
+            keyboardFocused = link.matches(":focus-visible");
+            if (keyboardFocused) dismissed = false;
+            update();
+        });
+        card.addEventListener("focusout", function (event) {
+            if (event.target === link || !card.contains(event.relatedTarget)) {
+                keyboardFocused = false;
+                if (!mouseInside && !manuallyOpen) dismissed = false;
+                update();
+            }
+        });
+        button.addEventListener("click", function () {
+            if (expanded) {
+                manuallyOpen = false;
+                dismissed = true;
+            } else {
+                manuallyOpen = true;
+                dismissed = false;
+            }
+            update();
+        });
+        card.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && expanded) {
+                manuallyOpen = false;
+                dismissed = true;
+                update();
+            }
+        });
+        if (reduceMotion.addEventListener) {
+            reduceMotion.addEventListener("change", finish);
+        }
+
+        function refresh() {
+            finish();
+            checkOverflow();
+        }
+        if (typeof ResizeObserver !== "undefined") {
+            var observer = new ResizeObserver(function () {
+                var width = link.getBoundingClientRect().width;
+                if (width !== lastWidth) {
+                    lastWidth = width;
+                    refresh();
+                }
+            });
+            observer.observe(link);
+        } else {
+            window.addEventListener("resize", refresh);
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(refresh);
+        }
+        checkOverflow();
+        lastWidth = link.getBoundingClientRect().width;
+    });
+});
+</script>
 
 <div class="mission-section">
 
